@@ -15,6 +15,7 @@ function App() {
   const [answers, setAnswers] = useState(saved.answers || {});
   const [solved, setSolved] = useState(saved.solved || {});
   const [hints, setHints] = useState(saved.hints || {});
+  const [attempts, setAttempts] = useState(saved.attempts || {});
   const [feedback, setFeedback] = useState({});
   const [started, setStarted] = useState(Boolean(saved.deadline));
   const [deadline, setDeadline] = useState(saved.deadline || null);
@@ -38,13 +39,16 @@ function App() {
   }, [deadline, seconds <= 0, complete]);
 
   useEffect(() => {
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ answers, solved, hints, deadline })); }
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ answers, solved, hints, attempts, deadline })); }
     catch { /* Storage may be unavailable; the current session can still continue. */ }
-  }, [answers, solved, hints, deadline]);
+  }, [answers, solved, hints, attempts, deadline]);
 
   const complete = rooms.length > 0 && rooms.every((room) => solved[room.id]);
   const expired = Boolean(deadline) && seconds <= 0 && !complete;
   const solvedCount = rooms.filter((room) => Boolean(solved[room.id])).length;
+  const hintsUsed = Object.values(hints).filter(Boolean).length;
+  const attemptsUsed = Object.values(attempts).reduce((total, count) => total + count, 0);
+  const finalScore = Math.max(0, 3000 - hintsUsed * 250 - attemptsUsed * 50 + seconds * 2);
   const progress = rooms.length ? Math.round((solvedCount / rooms.length) * 100) : 0;
   const timeLabel = useMemo(() => {
     const m = String(Math.floor(seconds / 60)).padStart(2, "0");
@@ -62,6 +66,7 @@ function App() {
       setFeedback((old) => ({ ...old, [room.id]: "Saisissez d'abord votre réponse." }));
       return;
     }
+    setAttempts((old) => ({ ...old, [room.id]: (old[room.id] || 0) + 1 }));
     setFeedback((old) => ({ ...old, [room.id]: "Vérification…" }));
     try {
       const response = await fetch("/api/verify", {
@@ -115,7 +120,7 @@ function App() {
           <p className="hero-copy">Le système est compromis. Trois époques, trois énigmes.<br className="desktop-break" /> Sauvez la mémoire du musée avant l'effacement total.</p>
           <div className="hero-meta">
             <div><span className="meta-label">NIVEAU DE MENACE</span><strong className="danger">CRITIQUE</strong></div>
-            <div><span className="meta-label">ÉNIGMES</span><strong>04 SALLES</strong></div>
+            <div><span className="meta-label">ÉNIGMES</span><strong>03 SALLES</strong></div>
             <div><span className="meta-label">TEMPS RESTANT</span><strong className={seconds < 300 ? "danger" : ""}>{timeLabel}</strong></div>
           </div>
         </section>
@@ -123,7 +128,7 @@ function App() {
         <section className="mission-panel">
           <div className="mission-icon">⌬</div>
           <div className="mission-text"><span className="section-kicker">BRIEFING DE MISSION</span><p>Un virus a verrouillé les archives du musée et menace d'effacer les souvenirs de l'humanité. Explorez les trois salles, résolvez les défis de cybersécurité et récupérez les fragments de la clé de restauration.</p></div>
-          <div className="progress-box"><strong>{solvedCount}<small>/{rooms.length}</small></strong><span>FRAGMENTS</span><div className="progress-track"><i style={{ width: `${progress}%` }} /></div></div>
+          <div className="progress-box"><strong>{solvedCount}<small>/{rooms.length}</small></strong><span>FRAGMENTS</span><div className="progress-track" role="progressbar" aria-label="Progression de la mission" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}><i style={{ width: `${progress}%` }} /></div></div>
         </section>
 
         {feedback.global && <div className="global-error">{feedback.global}</div>}
@@ -133,6 +138,7 @@ function App() {
             <div className="success-symbol">✦</div><div className="section-kicker">PROTOCOLE RESTAURÉ</div>
             <h2>LES ARCHIVES<br /><em>SONT SAUVÉES.</em></h2>
             <p>Vous avez récupéré les trois fragments et restauré la mémoire du Musée 2046.</p>
+            <div className="score-panel"><span>SCORE DE MISSION</span><strong>{finalScore.toLocaleString("fr-FR")} <small>PTS</small></strong><p>{hintsUsed} indice(s) utilisé(s) · {attemptsUsed} tentative(s) · {timeLabel} restantes</p></div>
             <div className="final-fragments">{rooms.map((r) => <span key={r.id}>{solved[r.id]}</span>)}</div>
             <button className="button button-primary" onClick={restartMission}>RECOMMENCER LA MISSION ↗</button>
           </section>
@@ -170,7 +176,7 @@ function App() {
                 <label htmlFor="answer">VOTRE RÉPONSE</label>
                 <div className="answer-row"><input id="answer" value={answers[active.id] || ""} onChange={(e) => setAnswers((old) => ({ ...old, [active.id]: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && submitAnswer(active)} placeholder="Entrez le mot-clé ou l'adresse IP…" autoComplete="off" /><button className="button button-primary" onClick={() => submitAnswer(active)}>VALIDER ↗</button></div>
                 {feedback[active.id] && <p className={`feedback ${feedback[active.id].startsWith("Bonne") ? "feedback-good" : ""}`}>{feedback[active.id]}</p>}
-                <button className="hint-button" onClick={() => setHints((old) => ({ ...old, [active.id]: true }))}>＋ DEMANDER UN INDICE</button>
+                <button className="hint-button" disabled={Boolean(hints[active.id])} onClick={() => setHints((old) => ({ ...old, [active.id]: true }))}>{hints[active.id] ? "✓ INDICE UTILISÉ" : "＋ DEMANDER UN INDICE"}</button>
                 {hints[active.id] && <div className="hint-box"><span>INDICE D'ENQUÊTE</span>{active.hint}</div>}
               </div>
             )}
