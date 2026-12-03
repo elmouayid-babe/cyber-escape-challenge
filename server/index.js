@@ -61,21 +61,6 @@ const rooms = [
     hint: "Les métadonnées sont des informations attachées au fichier. Essayez un outil de lecture des métadonnées PNG, par exemple ExifTool.",
     answer: "MEMOIRE",
     fragment: "FRAGMENT 03 · MEMOIRE"
-  },
-  {
-    id: "network",
-    era: "2036 — 2046",
-    category: "SÉCURITÉ RÉSEAU",
-    title: "L'intrusion dans la passerelle",
-    icon: "⌁",
-    description: "Une exportation non autorisée a été détectée dans les journaux du musée. Identifiez l'adresse IP de la machine suspecte.",
-    artifactTitle: "Journal réseau — 3 décembre 2046",
-    artifact: "network.log",
-    artifactLabel: "Journal de connexions à analyser",
-    instructions: "Ouvrez le journal complet et repérez l'adresse IP associée aux alertes MALWARE_BEACON et UNAUTHORIZED_EXPORT. Saisissez cette adresse IP.",
-    hint: "Comparez les lignes WARN et ALERT : la même adresse IP apparaît dans les deux événements suspects.",
-    answer: "10.24.46.99",
-    fragment: "FRAGMENT 04 · RÉSEAU"
   }
 ];
 
@@ -116,16 +101,6 @@ app.post("/api/verify", (req, res) => {
   return res.json({ ok: true, correct: true, fragment: room.fragment, message: "Bonne réponse. Fragment récupéré !" });
 });
 
-app.get("/evidence/network.log", (_req, res) => {
-  res.type("text/plain").send(
-`2046-12-03T01:14:02Z INFO 10.24.46.12  -> museum-gateway  AUTH_OK
-2046-12-03T01:14:08Z INFO 10.24.46.18  -> archive-db      READ
-2046-12-03T01:14:13Z WARN 10.24.46.99  -> archive-db      MALWARE_BEACON
-2046-12-03T01:14:14Z ALERT 10.24.46.99 -> archive-db      UNAUTHORIZED_EXPORT
-2046-12-03T01:14:19Z INFO 10.24.46.21  -> museum-gateway  LOGOUT
-`
-  );
-});
 
 if (process.env.NODE_ENV === "production" || existsSync(path.join(projectRoot, "dist"))) {
   app.use(express.static(path.join(projectRoot, "dist")));
