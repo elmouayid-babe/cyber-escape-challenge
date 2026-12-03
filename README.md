@@ -22,6 +22,7 @@ Chaque énigme fournit une preuve exploitable, un indice progressif et une valid
 - Barre de progression, fragments récupérés et écran final avec score.
 - Indices utilisables une seule fois par salle ; ils réduisent le score final.
 - Vérification serveur et limitation des tentatives pour éviter les essais automatisés.
+- Tests automatisés des trois réponses attendues, des réponses incorrectes et des requêtes invalides.
 - Parcours clavier, états de focus visibles et prise en compte de la préférence de réduction des animations.
 
 Le score est un indicateur ludique côté client ; il ne constitue pas un système de classement sécurisé contre la triche.
