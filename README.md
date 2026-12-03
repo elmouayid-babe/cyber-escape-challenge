@@ -4,13 +4,14 @@ Un mini-jeu d'évasion numérique immersif conçu pour le défi **Cyber Escape C
 
 ## Concept et objectif
 
-Le Musée 2046 subit une intrusion. Les archives numériques sont verrouillées et trois fragments de restauration ont été dispersés dans des preuves numériques. Le joueur dispose de **25 minutes** pour enquêter, résoudre les énigmes et restaurer la mémoire du musée.
+Le Musée 2046 subit une intrusion. Les archives numériques sont verrouillées et quatre fragments de restauration ont été dispersés dans des preuves numériques. Le joueur dispose de **25 minutes** pour enquêter, résoudre les énigmes et restaurer la mémoire du musée.
 
-Le parcours couvre trois familles de cybersécurité :
+Le parcours couvre quatre familles de cybersécurité :
 
 1. **Cryptographie** — déchiffrer un message avec le chiffre de César.
 2. **Web Security** — analyser le code source HTML et découvrir un indice dissimulé.
 3. **Digital Forensics** — examiner les métadonnées d'une image PNG pour retrouver une trace.
+4. **Network Security** — analyser un journal réseau et identifier l'adresse IP à l'origine d'une activité malveillante.
 
 Chaque énigme fournit une preuve exploitable, un indice progressif et une validation côté serveur. Les réponses attendues ne sont pas exposées par l'API publique.
 
