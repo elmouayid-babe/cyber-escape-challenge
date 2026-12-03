@@ -62,6 +62,21 @@ const rooms = [
     answer: "MEMOIRE",
     fragment: "FRAGMENT 03 · MEMOIRE"
   },
+  {
+    id: "network",
+    era: "2036 — 2046",
+    category: "SÉCURITÉ RÉSEAU",
+    title: "L'intrusion dans la passerelle",
+    icon: "⌁",
+    description: "Une exportation non autorisée a été détectée dans les journaux du musée. Identifiez l'adresse IP de la machine suspecte.",
+    artifactTitle: "Journal réseau — 3 décembre 2046",
+    artifact: "network.log",
+    artifactLabel: "Journal de connexions à analyser",
+    instructions: "Ouvrez le journal complet et repérez l'adresse IP associée aux alertes MALWARE_BEACON et UNAUTHORIZED_EXPORT. Saisissez cette adresse IP.",
+    hint: "Comparez les lignes WARN et ALERT : la même adresse IP apparaît dans les deux événements suspects.",
+    answer: "10.24.46.99",
+    fragment: "FRAGMENT 04 · RÉSEAU"
+  }
 ];
 
 const publicRooms = rooms.map(({ answer, fragment, ...room }) => room);
