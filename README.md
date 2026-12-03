@@ -94,7 +94,7 @@ cyber-escape-challenge/
 
 Le défi officiel demande une section « Cyber Escape Challenge » intégrée directement dans l'application principale, une mission avec deux ou trois énigmes, et une vérification des réponses. Le jeu doit être lié au contexte de l'application principale et ne doit pas être développé comme une application indépendante. Ce dépôt fournit le module de jeu à intégrer, son interface, ses preuves, son API, ses tests et sa documentation.
 
-**Étape d'intégration d'équipe :** pour satisfaire littéralement l'intégration directe, l'équipe doit monter ce module dans le dépôt de son application principale (ou l'y intégrer via une route/iframe déployée). Cette dernière opération dépend de l'architecture et du dépôt de l'application principale, qui ne sont pas contenus dans ce dépôt.
+**Étape d'intégration d'équipe encore nécessaire :** ajouter une section « Cyber Escape Challenge » dans le code de l'application principale, intégrer le mini-jeu à son parcours et adapter le scénario au contexte de cette application. Le dépôt de l'application principale n'étant pas celui-ci et n'ayant pas été fourni, cette intégration ne peut pas être déclarée terminée dans ce dépôt autonome.
 
 ## Sécurité et cadre pédagogique
 
