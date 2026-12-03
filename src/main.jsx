@@ -21,6 +21,7 @@ function App() {
   const [deadline, setDeadline] = useState(saved.deadline || null);
   const [seconds, setSeconds] = useState(() => saved.deadline ? Math.max(0, Math.ceil((saved.deadline - Date.now()) / 1000)) : 25 * 60);
   const [loading, setLoading] = useState(true);
+  const complete = rooms.length > 0 && rooms.every((room) => solved[room.id]);
 
   useEffect(() => {
     fetch("/api/rooms")
@@ -43,7 +44,6 @@ function App() {
     catch { /* Storage may be unavailable; the current session can still continue. */ }
   }, [answers, solved, hints, attempts, deadline]);
 
-  const complete = rooms.length > 0 && rooms.every((room) => solved[room.id]);
   const expired = Boolean(deadline) && seconds <= 0 && !complete;
   const solvedCount = rooms.filter((room) => Boolean(solved[room.id])).length;
   const hintsUsed = Object.values(hints).filter(Boolean).length;
@@ -117,17 +117,17 @@ function App() {
         <section className="hero">
           <div className="eyebrow"><span className="eyebrow-line" /> MISSION DE RESTAURATION NUMÉRIQUE</div>
           <h1>ÉVASION DU<br /><em>MUSÉE 2046</em></h1>
-          <p className="hero-copy">Le système est compromis. Quatre époques, quatre énigmes.<br className="desktop-break" /> Sauvez la mémoire du musée avant l'effacement total.</p>
+          <p className="hero-copy">Le système est compromis. Trois domaines, trois énigmes.<br className="desktop-break" /> Sauvez la mémoire du musée avant l'effacement total.</p>
           <div className="hero-meta">
             <div><span className="meta-label">NIVEAU DE MENACE</span><strong className="danger">CRITIQUE</strong></div>
-            <div><span className="meta-label">ÉNIGMES</span><strong>04 SALLES</strong></div>
+            <div><span className="meta-label">ÉNIGMES</span><strong>03 SALLES</strong></div>
             <div><span className="meta-label">TEMPS RESTANT</span><strong className={seconds < 300 ? "danger" : ""}>{timeLabel}</strong></div>
           </div>
         </section>
 
         <section className="mission-panel">
           <div className="mission-icon">⌬</div>
-          <div className="mission-text"><span className="section-kicker">BRIEFING DE MISSION</span><p>Un virus a verrouillé les archives du musée et menace d'effacer les souvenirs de l'humanité. Explorez les quatre salles, résolvez les défis de cybersécurité et récupérez les fragments de la clé de restauration.</p></div>
+          <div className="mission-text"><span className="section-kicker">BRIEFING DE MISSION</span><p>Un virus a verrouillé les archives du musée et menace d'effacer les souvenirs de l'humanité. Explorez les trois salles, résolvez les défis de cybersécurité et récupérez les fragments de la clé de restauration.</p></div>
           <div className="progress-box"><strong>{solvedCount}<small>/{rooms.length}</small></strong><span>FRAGMENTS</span><div className="progress-track" role="progressbar" aria-label="Progression de la mission" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}><i style={{ width: `${progress}%` }} /></div></div>
         </section>
 
@@ -137,18 +137,18 @@ function App() {
           <section className="success-screen">
             <div className="success-symbol">✦</div><div className="section-kicker">PROTOCOLE RESTAURÉ</div>
             <h2>LES ARCHIVES<br /><em>SONT SAUVÉES.</em></h2>
-            <p>Vous avez récupéré les quatre fragments et restauré la mémoire du Musée 2046.</p>
+            <p>Vous avez récupéré les trois fragments et restauré la mémoire du Musée 2046.</p>
             <div className="score-panel"><span>SCORE DE MISSION</span><strong>{finalScore.toLocaleString("fr-FR")} <small>PTS</small></strong><p>{hintsUsed} indice(s) utilisé(s) · {attemptsUsed} tentative(s) · {timeLabel} restantes</p></div>
             <div className="final-fragments">{rooms.map((r) => <span key={r.id}>{solved[r.id]}</span>)}</div>
             <button className="button button-primary" onClick={restartMission}>RECOMMENCER LA MISSION ↗</button>
           </section>
         ) : (
           <>
-            <div className="section-heading"><div><span className="section-kicker">PARCOURS TEMPOREL</span><h2>Les quatre salles</h2></div><span className="heading-note">SÉLECTIONNEZ UNE SALLE POUR ENQUÊTER</span></div>
+            <div className="section-heading"><div><span className="section-kicker">PARCOURS TEMPOREL</span><h2>Les trois salles</h2></div><span className="heading-note">SÉLECTIONNEZ UNE SALLE POUR ENQUÊTER</span></div>
             <section className="room-grid">
               {rooms.map((room, index) => (
                 <button className={`room-card ${solved[room.id] ? "room-solved" : ""} ${active?.id === room.id ? "room-active" : ""}`} key={room.id} onClick={() => openRoom(room)}>
-                  <div className="room-card-top"><span className="room-number">0{index + 1} / 04</span><span className="room-icon">{solved[room.id] ? "✓" : room.icon}</span></div>
+                  <div className="room-card-top"><span className="room-number">0{index + 1} / 03</span><span className="room-icon">{solved[room.id] ? "✓" : room.icon}</span></div>
                   <span className="room-era">{room.era}</span><span className="room-title">{room.title}</span><span className="room-category">{room.category}</span>
                   <span className="room-bottom"><span>{solved[room.id] ? "FRAGMENT RÉCUPÉRÉ" : "ENTRER DANS LA SALLE"}</span><b>{solved[room.id] ? "✓" : "↗"}</b></span>
                 </button>
@@ -165,8 +165,7 @@ function App() {
               <div className="artifact-head"><span>▣ &nbsp; {active.artifactTitle}</span><span className="artifact-live">PIÈCE À EXAMINER</span></div>
               {active.id === "crypto" ? <div className="cipher-text">{active.artifact}</div> :
                 active.id === "web" ? <div className="artifact-file"><span>〈/〉</span><div><strong>admin-source.html</strong><small>Fichier HTML · indice dans le code source</small></div><a href="/evidence/admin-source.html" target="_blank" rel="noreferrer">VOIR LE FICHIER ↗</a></div> :
-                active.id === "forensics" ? <div className="artifact-file"><span>▧</span><div><strong>invention.png</strong><small>Image PNG · métadonnées à examiner</small></div><a href="/evidence/invention.png" download>TÉLÉCHARGER ↧</a></div> :
-                <div className="log-preview"><pre>{`01:14:02 INFO  10.24.46.12  AUTH_OK\n01:14:08 INFO  10.24.46.18  READ\n01:14:13 WARN  10.24.46.99  MALWARE_BEACON\n01:14:14 ALERT 10.24.46.99  UNAUTHORIZED_EXPORT`}</pre><a href="/evidence/network.log" target="_blank" rel="noreferrer">OUVRIR LE JOURNAL COMPLET ↗</a></div>}
+                active.id === "forensics" ? <div className="artifact-file"><span>▧</span><div><strong>invention.png</strong><small>Image PNG · métadonnées à examiner</small></div><a href="/evidence/invention.png" download>TÉLÉCHARGER ↧</a></div>}
             </div>
             <p className="challenge-instructions">{active.instructions}</p>
             {solved[active.id] ? <div className="solved-message">✓ {solved[active.id]}</div> : expired ? (
