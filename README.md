@@ -1,25 +1,37 @@
-# Évasion du Musée 2046
+# Évasion du Musée 2046 — Cyber Escape Challenge
 
-Mini escape game de cybersécurité conçu comme un module autonome, prêt à être intégré dans l'application principale de l'équipe.
+Un mini-jeu d'évasion numérique immersif conçu pour le défi **Cyber Escape Challenge** d'AMAN Technologies — Nuit de l'Info 2026.
 
-## Mission
+## Concept et objectif
 
-Le système du Musée 2046 est compromis. En 25 minutes, les joueurs doivent résoudre trois énigmes et récupérer les fragments de restauration :
+Le Musée 2046 subit une intrusion. Les archives numériques sont verrouillées et trois fragments de restauration ont été dispersés dans des preuves numériques. Le joueur dispose de **25 minutes** pour enquêter, résoudre les énigmes et restaurer la mémoire du musée.
 
-1. **Cryptographie** — déchiffrement d'un message avec le chiffre de César.
-2. **Sécurité web** — inspection d'un commentaire HTML dans un fichier de preuve.
-3. **Analyse forensique** — lecture des métadonnées d'une image PNG.
+Le parcours couvre trois familles de cybersécurité :
 
-Les réponses attendues restent côté serveur. L'interface conserve localement la progression, les réponses saisies, les indices consultés et l'échéance du chronomètre. Le serveur limite également le nombre de tentatives de vérification par adresse IP.
+1. **Cryptographie** — déchiffrer un message avec le chiffre de César.
+2. **Web Security** — analyser le code source HTML et découvrir un indice dissimulé.
+3. **Digital Forensics** — examiner les métadonnées d'une image PNG pour retrouver une trace.
 
-> Les preuves et événements sont fictifs et conçus uniquement pour cette expérience pédagogique. Aucun système réel n'est ciblé.
+Chaque énigme fournit une preuve exploitable, un indice progressif et une validation côté serveur. Les réponses attendues ne sont pas exposées par l'API publique.
+
+## Expérience de jeu
+
+- Interface immersive en français, responsive sur mobile et ordinateur.
+- Chronomètre de mission de 25 minutes, conservé lors d'un rechargement.
+- Sauvegarde locale de la progression, des réponses, des tentatives et des indices.
+- Barre de progression, fragments récupérés et écran final avec score.
+- Indices utilisables une seule fois par salle ; ils réduisent le score final.
+- Vérification serveur et limitation des tentatives pour éviter les essais automatisés.
+- Parcours clavier, états de focus visibles et prise en compte de la préférence de réduction des animations.
+
+Le score est un indicateur ludique côté client ; il ne constitue pas un système de classement sécurisé contre la triche.
 
 ## Technologies
 
-- React 18 et Vite 6
+- React 18
+- Vite 6
 - Express 4
-- CSS personnalisé
-- Node.js 18+ et npm
+- Node.js 20 recommandé (Node.js 18+ minimum)
 
 ## Installation
 
@@ -27,9 +39,9 @@ Les réponses attendues restent côté serveur. L'interface conserve localement 
 npm install
 ```
 
-## Développement
+## Lancement en développement
 
-Lancer l'API et l'interface dans deux terminaux.
+Ouvrir deux terminaux à la racine du projet.
 
 Terminal 1 — API Express :
 
@@ -37,37 +49,34 @@ Terminal 1 — API Express :
 npm run server
 ```
 
-Terminal 2 — Vite :
+Terminal 2 — interface Vite :
 
 ```bash
 npm run dev
 ```
 
-Ouvrir l'URL affichée par Vite, généralement http://localhost:5173. Vite transmet les routes `/api` et `/evidence` au serveur Express sur le port 4000.
+Ouvrir l'adresse indiquée par Vite, généralement http://localhost:5173. L'interface utilise le proxy Vite pour transmettre les appels `/api` vers le serveur Express sur le port 4000. Les fichiers de preuve du dossier `public/evidence` sont servis par Vite.
 
-## Vérifications et production
+## Tests et build
 
 ```bash
 npm test
 npm run build
+```
+
+Pour servir le build de production avec Express :
+
+```bash
 npm start
 ```
 
-En production, Express sert le contenu de `dist/` ainsi que l'API. Le port peut être configuré avec la variable d'environnement `PORT`.
+La variable d'environnement `PORT` permet de configurer le port HTTP.
 
-## Intégration dans l'application principale
-
-Le dépôt reste volontairement autonome afin de faciliter le travail d'intégration. Deux approches sont possibles :
-
-- **Intégration native (recommandée)** : reprendre le composant React de `src/main.jsx` et ses styles, puis conserver les routes Express `/api/rooms` et `/api/verify` dans le backend principal. Adapter les chemins des preuves sous `public/evidence`.
-- **Déploiement séparé / iframe** : déployer ce module sur une origine dédiée et l'afficher depuis une page du projet principal. Configurer les règles de sécurité et l'URL de l'API selon l'hébergement retenu.
-
-Le branchement réel au projet principal doit être réalisé et validé par l'équipe qui possède ce dépôt principal. Ce dépôt seul ne prétend pas effectuer cette intégration.
-
-## Structure
+## Structure du projet
 
 ```text
 cyber-escape-challenge/
+├── .github/workflows/ci.yml
 ├── public/evidence/
 │   ├── admin-source.html
 │   └── invention.png
@@ -75,9 +84,18 @@ cyber-escape-challenge/
 ├── src/
 │   ├── main.jsx
 │   └── style.css
+├── tests/api.test.js
 ├── index.html
 ├── package.json
 └── vite.config.js
 ```
 
-Le bouton « Recommencer la mission » efface la sauvegarde locale de cette version du jeu et relance une partie neuve.
+## Correspondance avec le défi officiel
+
+Le défi officiel demande un mini-jeu d'évasion numérique intégré directement dans l'application principale de l'équipe, avec une mission claire et des énigmes inspirées de la cybersécurité. Ce dépôt fournit le module de jeu autonome, son interface, ses preuves, son API, ses tests et sa documentation.
+
+**Étape d'intégration d'équipe :** pour satisfaire littéralement l'intégration directe, l'équipe doit monter ce module dans le dépôt de son application principale (ou l'y intégrer via une route/iframe déployée). Cette dernière opération dépend de l'architecture et du dépôt de l'application principale, qui ne sont pas contenus dans ce dépôt.
+
+## Sécurité et cadre pédagogique
+
+Toutes les preuves et adresses utilisées dans le scénario sont fictives. Le jeu est une simulation pédagogique ; il ne cible aucun système réel. Les réponses sont vérifiées côté serveur et les données de progression sont stockées localement dans le navigateur.
