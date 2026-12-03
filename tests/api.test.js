@@ -16,16 +16,28 @@ test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
-test("rooms endpoint exposes exactly three playable puzzles without answers", async () => {
+test("rooms endpoint exposes exactly four playable puzzles without answers", async () => {
   const response = await fetch(`${baseUrl}/api/rooms`);
   assert.equal(response.status, 200);
   const payload = await response.json();
-  assert.equal(payload.rooms.length, 3);
-  assert.deepEqual(payload.rooms.map((room) => room.id), ["crypto", "web", "forensics"]);
+  assert.equal(payload.rooms.length, 4);
+  assert.deepEqual(payload.rooms.map((room) => room.id), ["crypto", "web", "forensics", "network"]);
   for (const room of payload.rooms) {
     assert.equal("answer" in room, false);
     assert.equal("fragment" in room, false);
   }
+});
+
+test("verification accepts the suspicious network IP", async () => {
+  const response = await fetch(`${baseUrl}/api/verify`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ roomId: "network", answer: "10.24.46.99" })
+  });
+  const payload = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(payload.correct, true);
+  assert.match(payload.fragment, /FRAGMENT 04/);
 });
 
 test("verification accepts the correct Caesar answer", async () => {
