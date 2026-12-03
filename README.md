@@ -1,64 +1,77 @@
-# Évasion du Musée 2046 — prototype indépendant
+# Évasion du Musée 2046
 
-Mini escape game de cybersécurité conçu comme un module autonome, en attendant les critères officiels du défi 7.
+Mini escape game de cybersécurité conçu comme un module autonome, prêt à être intégré dans l'application principale de l'équipe.
 
-## Stack
-- React + Vite pour l'interface
-- Express pour l'API et la validation des réponses
-- CSS personnalisé, sans bibliothèque de jeu supplémentaire
+## Mission
 
-## Prérequis
-Node.js 18 ou plus récent et npm.
+Le système du Musée 2046 est compromis. En 25 minutes, les joueurs doivent résoudre trois énigmes et récupérer les fragments de restauration :
+
+1. **Cryptographie** — déchiffrement d'un message avec le chiffre de César.
+2. **Sécurité web** — inspection d'un commentaire HTML dans un fichier de preuve.
+3. **Analyse forensique** — lecture des métadonnées d'une image PNG.
+
+Les réponses attendues restent côté serveur. L'interface conserve localement la progression, les réponses saisies, les indices consultés et l'échéance du chronomètre. Le serveur limite également le nombre de tentatives de vérification par adresse IP.
+
+> Les preuves et événements sont fictifs et conçus uniquement pour cette expérience pédagogique. Aucun système réel n'est ciblé.
+
+## Technologies
+
+- React 18 et Vite 6
+- Express 4
+- CSS personnalisé
+- Node.js 18+ et npm
 
 ## Installation
+
 ```bash
 npm install
 ```
 
-## Lancer en développement
-Ouvrez deux terminaux dans le dossier du projet.
+## Développement
 
-Terminal 1 — interface React :
-```bash
-npm run dev
-```
+Lancer l'API et l'interface dans deux terminaux.
 
-Terminal 2 — API Express :
+Terminal 1 — API Express :
+
 ```bash
 npm run server
 ```
 
-Ouvrez l'adresse affichée par Vite (généralement http://localhost:5173).
+Terminal 2 — Vite :
 
-## Construire la version de production
 ```bash
-npm run build
+npm run dev
 ```
 
-Puis servir le build avec Express :
+Ouvrir l'URL affichée par Vite, généralement http://localhost:5173. Vite transmet les routes `/api` et `/evidence` au serveur Express sur le port 4000.
+
+## Vérifications et production
+
 ```bash
+npm test
+npm run build
 npm start
 ```
-L'application sera disponible sur http://localhost:4000.
 
-## Les quatre salles
-1. Cryptographie — décalage de César
-2. Sécurité web — indice dans un commentaire HTML
-3. Analyse forensique — métadonnées PNG
-4. Analyse réseau — lecture d'un journal de connexions
+En production, Express sert le contenu de `dist/` ainsi que l'API. Le port peut être configuré avec la variable d'environnement `PORT`.
 
-Les réponses attendues sont conservées dans `server/index.js` et ne sont pas exposées par l'endpoint public des salles.
+## Intégration dans l'application principale
 
-## Important avant la compétition
-Ce dépôt est un prototype de préparation, pas encore une version validée du défi. Les critères officiels annoncés pour jeudi à 15:39 doivent être lus avant de figer le contenu, le parcours, le système de score et l'intégration au projet du musée. Les éléments d'enquête sont simulés et ne ciblent aucun système réel.
+Le dépôt reste volontairement autonome afin de faciliter le travail d'intégration. Deux approches sont possibles :
+
+- **Intégration native (recommandée)** : reprendre le composant React de `src/main.jsx` et ses styles, puis conserver les routes Express `/api/rooms` et `/api/verify` dans le backend principal. Adapter les chemins des preuves sous `public/evidence`.
+- **Déploiement séparé / iframe** : déployer ce module sur une origine dédiée et l'afficher depuis une page du projet principal. Configurer les règles de sécurité et l'URL de l'API selon l'hébergement retenu.
+
+Le branchement réel au projet principal doit être réalisé et validé par l'équipe qui possède ce dépôt principal. Ce dépôt seul ne prétend pas effectuer cette intégration.
 
 ## Structure
+
 ```text
 cyber-escape-challenge/
-├── public/
-│   └── evidence/
-├── server/
-│   └── index.js
+├── public/evidence/
+│   ├── admin-source.html
+│   └── invention.png
+├── server/index.js
 ├── src/
 │   ├── main.jsx
 │   └── style.css
@@ -66,3 +79,5 @@ cyber-escape-challenge/
 ├── package.json
 └── vite.config.js
 ```
+
+Le bouton « Recommencer la mission » efface la sauvegarde locale de cette version du jeu et relance une partie neuve.

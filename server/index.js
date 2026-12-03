@@ -1,11 +1,14 @@
 import express from "express";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import crypto from "node:crypto";
 import { existsSync } from "node:fs";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+const verificationAttempts = new Map();
+const MAX_ATTEMPTS_PER_WINDOW = 20;
+const ATTEMPT_WINDOW_MS = 60_000;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
 
@@ -59,21 +62,6 @@ const rooms = [
     answer: "MEMOIRE",
     fragment: "FRAGMENT 03 · MEMOIRE"
   },
-  {
-    id: "network",
-    era: "2036 — 2046",
-    category: "ANALYSE RÉSEAU",
-    title: "La trace du virus",
-    icon: "⌁",
-    description: "Le système a enregistré plusieurs connexions suspectes. Identifiez l'adresse IP à l'origine de l'activité malveillante.",
-    artifactTitle: "Journal des connexions",
-    artifact: "network.log",
-    artifactLabel: "Extrait du journal réseau",
-    instructions: "Analysez les lignes du journal. Repérez l'adresse IP associée à l'événement MALWARE_BEACON et saisissez-la.",
-    hint: "Comparez les événements : une adresse revient juste avant le transfert de données non autorisé.",
-    answer: "10.24.46.99",
-    fragment: "FRAGMENT 04 · 10.24.46.99"
-  }
 ];
 
 const publicRooms = rooms.map(({ answer, fragment, ...room }) => room);
@@ -81,6 +69,18 @@ const publicRooms = rooms.map(({ answer, fragment, ...room }) => room);
 app.get("/api/rooms", (_req, res) => res.json({ rooms: publicRooms }));
 
 app.post("/api/verify", (req, res) => {
+  const now = Date.now();
+  const clientKey = req.ip || req.socket.remoteAddress || "unknown";
+  const previous = verificationAttempts.get(clientKey);
+  const bucket = !previous || now - previous.startedAt >= ATTEMPT_WINDOW_MS
+    ? { startedAt: now, count: 0 }
+    : previous;
+  if (bucket.count >= MAX_ATTEMPTS_PER_WINDOW) {
+    return res.status(429).json({ ok: false, message: "Trop de tentatives. Réessayez dans une minute." });
+  }
+  bucket.count += 1;
+  verificationAttempts.set(clientKey, bucket);
+
   const { roomId, answer } = req.body ?? {};
   const room = rooms.find((item) => item.id === roomId);
   if (!room || typeof answer !== "string" || answer.length > 120) {
@@ -117,6 +117,10 @@ if (process.env.NODE_ENV === "production" || existsSync(path.join(projectRoot, "
   app.get("*", (_req, res) => res.sendFile(path.join(projectRoot, "dist", "index.html")));
 }
 
-app.listen(PORT, () => {
-  console.log(`Musée 2046 API ready at http://localhost:${PORT}`);
-});
+export { app };
+
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  app.listen(PORT, () => {
+    console.log(`Musée 2046 API ready at http://localhost:${PORT}`);
+  });
+}
