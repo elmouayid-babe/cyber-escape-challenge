@@ -4,14 +4,13 @@ Un mini-jeu d'évasion numérique immersif conçu pour le défi **Cyber Escape C
 
 ## Concept et objectif
 
-Le Musée 2046 subit une intrusion. Les archives numériques sont verrouillées et quatre fragments de restauration ont été dispersés dans des preuves numériques. Le joueur dispose de **25 minutes** pour enquêter, résoudre les énigmes et restaurer la mémoire du musée.
+Le Musée 2046 subit une intrusion. Les archives numériques sont verrouillées et trois fragments de restauration ont été dispersés dans des preuves numériques. Le joueur dispose de **25 minutes** pour enquêter, résoudre les énigmes et restaurer la mémoire du musée.
 
-Le parcours couvre quatre familles de cybersécurité :
+Le parcours couvre trois domaines de cybersécurité :
 
 1. **Cryptographie** — déchiffrer un message avec le chiffre de César.
 2. **Web Security** — analyser le code source HTML et découvrir un indice dissimulé.
 3. **Digital Forensics** — examiner les métadonnées d'une image PNG pour retrouver une trace.
-4. **Network Security** — analyser un journal réseau et identifier l'adresse IP à l'origine d'une activité malveillante.
 
 Chaque énigme fournit une preuve exploitable, un indice progressif et une validation côté serveur. Les réponses attendues ne sont pas exposées par l'API publique.
 
@@ -93,7 +92,7 @@ cyber-escape-challenge/
 
 ## Correspondance avec le défi officiel
 
-Le défi officiel demande un mini-jeu d'évasion numérique intégré directement dans l'application principale de l'équipe, avec une mission claire et des énigmes inspirées de la cybersécurité. Ce dépôt fournit le module de jeu autonome, son interface, ses preuves, son API, ses tests et sa documentation.
+Le défi officiel demande une section « Cyber Escape Challenge » intégrée directement dans l'application principale, une mission avec deux ou trois énigmes, et une vérification des réponses. Le jeu doit être lié au contexte de l'application principale et ne doit pas être développé comme une application indépendante. Ce dépôt fournit le module de jeu à intégrer, son interface, ses preuves, son API, ses tests et sa documentation.
 
 **Étape d'intégration d'équipe :** pour satisfaire littéralement l'intégration directe, l'équipe doit monter ce module dans le dépôt de son application principale (ou l'y intégrer via une route/iframe déployée). Cette dernière opération dépend de l'architecture et du dépôt de l'application principale, qui ne sont pas contenus dans ce dépôt.
 
