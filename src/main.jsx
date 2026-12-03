@@ -2,15 +2,23 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 
+const SESSION_KEY = "musee2046-session-v2";
+function readSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "{}"); }
+  catch { return {}; }
+}
+
 function App() {
+  const [saved] = useState(readSession);
   const [rooms, setRooms] = useState([]);
   const [active, setActive] = useState(null);
-  const [answers, setAnswers] = useState({});
-  const [solved, setSolved] = useState({});
-  const [hints, setHints] = useState({});
+  const [answers, setAnswers] = useState(saved.answers || {});
+  const [solved, setSolved] = useState(saved.solved || {});
+  const [hints, setHints] = useState(saved.hints || {});
   const [feedback, setFeedback] = useState({});
-  const [started, setStarted] = useState(false);
-  const [seconds, setSeconds] = useState(25 * 60);
+  const [started, setStarted] = useState(Boolean(saved.deadline));
+  const [deadline, setDeadline] = useState(saved.deadline || null);
+  const [seconds, setSeconds] = useState(() => saved.deadline ? Math.max(0, Math.ceil((saved.deadline - Date.now()) / 1000)) : 25 * 60);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -22,13 +30,22 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!started || seconds <= 0 || Object.keys(solved).length === 4) return;
-    const timer = setInterval(() => setSeconds((s) => Math.max(0, s - 1)), 1000);
+    if (!deadline || seconds <= 0 || complete) return;
+    const tick = () => setSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    tick();
+    const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [started, seconds, solved]);
+  }, [deadline, seconds <= 0, complete]);
+
+  useEffect(() => {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ answers, solved, hints, deadline })); }
+    catch { /* Storage may be unavailable; the current session can still continue. */ }
+  }, [answers, solved, hints, deadline]);
 
   const complete = rooms.length > 0 && rooms.every((room) => solved[room.id]);
-  const progress = rooms.length ? Math.round((Object.keys(solved).length / rooms.length) * 100) : 0;
+  const expired = Boolean(deadline) && seconds <= 0 && !complete;
+  const solvedCount = rooms.filter((room) => Boolean(solved[room.id])).length;
+  const progress = rooms.length ? Math.round((solvedCount / rooms.length) * 100) : 0;
   const timeLabel = useMemo(() => {
     const m = String(Math.floor(seconds / 60)).padStart(2, "0");
     const s = String(seconds % 60).padStart(2, "0");
@@ -36,6 +53,10 @@ function App() {
   }, [seconds]);
 
   async function submitAnswer(room) {
+    if (expired) {
+      setFeedback((old) => ({ ...old, [room.id]: "Temps écoulé. La mission est terminée." }));
+      return;
+    }
     const answer = answers[room.id] || "";
     if (!answer.trim()) {
       setFeedback((old) => ({ ...old, [room.id]: "Saisissez d'abord votre réponse." }));
@@ -49,6 +70,7 @@ function App() {
         body: JSON.stringify({ roomId: room.id, answer })
       });
       const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Erreur serveur.");
       if (result.correct) {
         setSolved((old) => ({ ...old, [room.id]: result.fragment }));
         setFeedback((old) => ({ ...old, [room.id]: result.message }));
@@ -62,7 +84,17 @@ function App() {
 
   function openRoom(room) {
     setActive(room);
-    setStarted(true);
+    if (!started) {
+      const firstDeadline = Date.now() + 25 * 60 * 1000;
+      setDeadline(firstDeadline);
+      setSeconds(25 * 60);
+      setStarted(true);
+    }
+  }
+
+  function restartMission() {
+    localStorage.removeItem(SESSION_KEY);
+    window.location.reload();
   }
 
   if (loading) return <main className="loading-screen"><div className="loader" /><p>Initialisation des archives…</p></main>;
@@ -91,7 +123,7 @@ function App() {
         <section className="mission-panel">
           <div className="mission-icon">⌬</div>
           <div className="mission-text"><span className="section-kicker">BRIEFING DE MISSION</span><p>Un virus a verrouillé les archives du musée et menace d'effacer les souvenirs de l'humanité. Explorez les quatre salles, résolvez les défis de cybersécurité et récupérez les fragments de la clé de restauration.</p></div>
-          <div className="progress-box"><strong>{Object.keys(solved).length}<small>/4</small></strong><span>FRAGMENTS</span><div className="progress-track"><i style={{ width: `${progress}%` }} /></div></div>
+          <div className="progress-box"><strong>{solvedCount}<small>/{rooms.length}</small></strong><span>FRAGMENTS</span><div className="progress-track"><i style={{ width: `${progress}%` }} /></div></div>
         </section>
 
         {feedback.global && <div className="global-error">{feedback.global}</div>}
@@ -102,7 +134,7 @@ function App() {
             <h2>LES ARCHIVES<br /><em>SONT SAUVÉES.</em></h2>
             <p>Vous avez récupéré les quatre fragments et restauré la mémoire du Musée 2046.</p>
             <div className="final-fragments">{rooms.map((r) => <span key={r.id}>{solved[r.id]}</span>)}</div>
-            <button className="button button-primary" onClick={() => window.location.reload()}>RECOMMENCER LA MISSION ↗</button>
+            <button className="button button-primary" onClick={restartMission}>RECOMMENCER LA MISSION ↗</button>
           </section>
         ) : (
           <>
@@ -131,7 +163,9 @@ function App() {
                 <div className="log-preview"><pre>{`01:14:02 INFO  10.24.46.12  AUTH_OK\n01:14:08 INFO  10.24.46.18  READ\n01:14:13 WARN  10.24.46.99  MALWARE_BEACON\n01:14:14 ALERT 10.24.46.99  UNAUTHORIZED_EXPORT`}</pre><a href="/evidence/network.log" target="_blank" rel="noreferrer">OUVRIR LE JOURNAL COMPLET ↗</a></div>}
             </div>
             <p className="challenge-instructions">{active.instructions}</p>
-            {solved[active.id] ? <div className="solved-message">✓ {solved[active.id]}</div> : (
+            {solved[active.id] ? <div className="solved-message">✓ {solved[active.id]}</div> : expired ? (
+              <div className="expired-message" role="alert">TEMPS ÉCOULÉ — Les réponses ne sont plus acceptées. Vous pouvez recommencer la mission.</div>
+            ) : (
               <div className="answer-area">
                 <label htmlFor="answer">VOTRE RÉPONSE</label>
                 <div className="answer-row"><input id="answer" value={answers[active.id] || ""} onChange={(e) => setAnswers((old) => ({ ...old, [active.id]: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && submitAnswer(active)} placeholder="Entrez le mot-clé ou l'adresse IP…" autoComplete="off" /><button className="button button-primary" onClick={() => submitAnswer(active)}>VALIDER ↗</button></div>
