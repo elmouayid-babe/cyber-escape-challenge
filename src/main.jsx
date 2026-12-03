@@ -165,7 +165,7 @@ function App() {
               <div className="artifact-head"><span>▣ &nbsp; {active.artifactTitle}</span><span className="artifact-live">PIÈCE À EXAMINER</span></div>
               {active.id === "crypto" ? <div className="cipher-text">{active.artifact}</div> :
                 active.id === "web" ? <div className="artifact-file"><span>〈/〉</span><div><strong>admin-source.html</strong><small>Fichier HTML · indice dans le code source</small></div><a href="/evidence/admin-source.html" target="_blank" rel="noreferrer">VOIR LE FICHIER ↗</a></div> :
-                active.id === "forensics" ? <div className="artifact-file"><span>▧</span><div><strong>invention.png</strong><small>Image PNG · métadonnées à examiner</small></div><a href="/evidence/invention.png" download>TÉLÉCHARGER ↧</a></div>}
+                active.id === "forensics" ? <div className="artifact-file"><span>▧</span><div><strong>invention.png</strong><small>Image PNG · métadonnées à examiner</small></div><a href="/evidence/invention.png" download>TÉLÉCHARGER ↧</a></div> : null}
             </div>
             <p className="challenge-instructions">{active.instructions}</p>
             {solved[active.id] ? <div className="solved-message">✓ {solved[active.id]}</div> : expired ? (
@@ -173,7 +173,7 @@ function App() {
             ) : (
               <div className="answer-area">
                 <label htmlFor="answer">VOTRE RÉPONSE</label>
-                <div className="answer-row"><input id="answer" value={answers[active.id] || ""} onChange={(e) => setAnswers((old) => ({ ...old, [active.id]: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && submitAnswer(active)} placeholder="Entrez le mot-clé ou l'adresse IP…" autoComplete="off" /><button className="button button-primary" onClick={() => submitAnswer(active)}>VALIDER ↗</button></div>
+                <div className="answer-row"><input id="answer" value={answers[active.id] || ""} onChange={(e) => setAnswers((old) => ({ ...old, [active.id]: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && submitAnswer(active)} placeholder="Entrez le mot-clé…" autoComplete="off" /><button className="button button-primary" onClick={() => submitAnswer(active)}>VALIDER ↗</button></div>
                 {feedback[active.id] && <p className={`feedback ${feedback[active.id].startsWith("Bonne") ? "feedback-good" : ""}`}>{feedback[active.id]}</p>}
                 <button className="hint-button" disabled={Boolean(hints[active.id])} onClick={() => setHints((old) => ({ ...old, [active.id]: true }))}>{hints[active.id] ? "✓ INDICE UTILISÉ" : "＋ DEMANDER UN INDICE"}</button>
                 {hints[active.id] && <div className="hint-box"><span>INDICE D'ENQUÊTE</span>{active.hint}</div>}
