@@ -40,6 +40,23 @@ test("verification accepts the correct Caesar answer", async () => {
   assert.match(payload.fragment, /FRAGMENT 01/);
 });
 
+test("verification accepts the Web Security and Digital Forensics answers", async () => {
+  for (const [roomId, answer, fragment] of [
+    ["web", "archives", "FRAGMENT 02"],
+    ["forensics", "mémoire", "FRAGMENT 03"]
+  ]) {
+    const response = await fetch(`${baseUrl}/api/verify`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ roomId, answer })
+    });
+    const payload = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(payload.correct, true);
+    assert.match(payload.fragment, new RegExp(fragment));
+  }
+});
+
 test("verification rejects an incorrect answer", async () => {
   const response = await fetch(`${baseUrl}/api/verify`, {
     method: "POST",
