@@ -14,8 +14,8 @@
 .expired-message{margin-top:20px;padding:16px;border:1px solid #a85b54;background:#291817;color:#ffaaa2;font:11px/1.7 'DM Mono',monospace;letter-spacing:.04em}
 
 
-/* Final polish: three-room layout, score feedback and accessible focus states. */
-.room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Final polish: four-room layout, score feedback and accessible focus states. */
+.room-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .score-panel{width:min(420px,100%);margin:26px auto;padding:20px;border:1px solid #5dd9e455;background:#091b27}
 .score-panel>span{display:block;font:9px 'DM Mono';letter-spacing:.14em;color:#78a9b5}
 .score-panel>strong{display:block;margin:8px 0;color:#7ce6e8;font:700 38px 'DM Mono'}
